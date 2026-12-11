@@ -42,7 +42,7 @@ body.ps #side{display:block}
 }
 </style></head><body>
 <header id="top"><b>■ ドット絵エディタ</b><button id="pb" onclick="document.body.classList.toggle('ps')" title="色・レイヤーなどのパネルを開閉">パネル</button>
-<button onclick="A.nw()" title="新規作成">新規</button><button onclick="fo.click()" title="プロジェクトを開く(.pixelart)">開く</button><button onclick="A.sv()" title="保存 (Ctrl+S)">保存</button><button onclick="A.png()" title="PNG出力">PNG出力</button><button onclick="fi.click()" title="画像を新規レイヤーとして読み込み">画像読込</button>
+<button onclick="A.nw()" title="新規作成">新規</button><button onclick="openResize()" title="キャンバスの幅・高さを変更(絵は拡大縮小されません)">サイズ変更</button><button onclick="fo.click()" title="プロジェクトを開く(.pixelart)">開く</button><button onclick="A.sv()" title="保存 (Ctrl+S)">保存</button><button onclick="A.png()" title="PNG出力">PNG出力</button><button onclick="fi.click()" title="画像を新規レイヤーとして読み込み">画像読込</button>
 <button onclick="undo()" title="元に戻す (Ctrl+Z)">↶</button><button onclick="redo()" title="やり直し (Ctrl+Y)">↷</button>
 <button onclick="zoomAt(1)" title="拡大 (+)">＋</button><button onclick="zoomAt(-1)" title="縮小 (-)">－</button><button onclick="fit()" title="全体表示">全体</button><button onclick="A.rs()" title="表示位置リセット">位置リセット</button><button onclick="$('#hd').showModal()" title="操作方法の一覧">操作説明</button><button id="gb" onclick="grid=!grid;ui();render()" title="グリッド">グリッド</button><span id="sz"></span></header>
 <nav id="tools"></nav>
@@ -72,9 +72,14 @@ body.ps #side{display:block}
 <tr><td>画面のズーム</td><td>マウスホイール(カーソル位置が中心) / + - キー / ヘッダーの＋－ / スマホは2本指ピンチ</td></tr>
 <tr><td>画面の移動</td><td>Space+ドラッグ / 中ボタン・右ボタンのドラッグ / ✋ツール / スマホは2本指ドラッグ</td></tr>
 <tr><td>選択範囲</td><td>S で囲む → 内側をドラッグで移動、外側をドラッグで選び直し<br>Ctrl+ホイール → 選択範囲の拡大縮小 / スマホは選択範囲の内側で2本指ピンチ(外側なら画面ズーム)<br>Delete 削除 / Esc 解除 / Ctrl+C コピー / Ctrl+V 貼付 / Ctrl+D 複製<br>上部のバー: 回転 ↻↺ 反転 ⇋⇅ 拡大縮小 ×2 ×½ ％</td></tr>
+<tr><td>キャンバスサイズ</td><td>ヘッダーの「サイズ変更」で幅・高さを変更(絵は拡大縮小されず、元の絵を置く位置を9か所から選択)</td></tr>
 <tr><td>履歴・保存</td><td>Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直し / Ctrl+S 保存(.pixelart) / 自動保存あり</td></tr>
 <tr><td>その他</td><td>パレットの色は右クリックで削除 / レイヤー名はダブルクリックで変更 / 参照画像は保存・出力されません</td></tr></table>
 <div class="row"><button value="x">閉じる</button></div></form></dialog>
+<dialog id="rd"><form method="dialog"><div class="row"><b>キャンバスサイズの変更</b></div><div class="row">幅 <input type="number" id="rw2" min="1" max="512"> 高さ <input type="number" id="rh2" min="1" max="512"></div>
+<div class="row">元の絵を置く位置</div><div id="ag" style="display:grid;grid-template-columns:repeat(3,34px);gap:3px;margin-bottom:6px"></div>
+<div class="row" style="font-size:12px;color:#9ab">絵は拡大縮小されません。広げた部分は透明になり、小さくしてはみ出した部分は削除されます。</div>
+<div class="row"><button value="ok">変更</button><button value="x">キャンセル</button></div></form></dialog>
 <dialog id="nd"><form method="dialog"><div class="row">プリセット <select id="np"></select></div><div class="row">幅 <input type="number" id="nw" min="1" max="512" value="32"> 高さ <input type="number" id="nh" min="1" max="512" value="32"></div><div class="row"><button value="ok">作成</button><button value="x">キャンセル</button></div></form></dialog>
 <input type="file" id="fo" accept=".pixelart,.json" hidden><input type="file" id="fr" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="fi" accept="image/png,image/jpeg,image/webp" hidden>
 <script>
@@ -244,7 +249,7 @@ const n=document.createElement('span');n.textContent=l.name;n.title='ダブル�
 d.append(eye,n);d.onclick=()=>{sel=null;act=i;ui();render()};ll.append(d)}
 if(L())$('#op').value=Math.round(L().op*100)}
 const A={
-nw(){const s=$('#np');if(!s.options.length){[16,24,32,48,64,96,128,256].forEach(n=>s.add(new Option(n+'×'+n,n)));s.onchange=()=>{$('#nw').value=$('#nh').value=s.value}}$('#nd').showModal()},
+nw(){const s=$('#np');if(!s.options.length){[16,24,32,48,64,96,128,256].forEach(n=>s.add(new Option(n+'×'+n,n)));s.onchange=()=>{$('#nw').value=$('#nh').value=s.value}}$('#nd').returnValue='';$('#nd').showModal()},
 sv(){const b=new Blob([ser()],{type:'application/json'});dl(b,'artwork.pixelart');toast('プロジェクトを保存しました')},
 png(){const s=+$('#sc').value,f=flat(),c=document.createElement('canvas');c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if($('#wh').checked){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(f,0,0,c.width,c.height);c.toBlob(b=>b?(dl(b,'pixelart_x'+s+'.png'),toast('PNGを出力しました')):toast('PNGの出力に失敗しました'))},
 rs(){zoom=8;const r=cv.getBoundingClientRect();ox=(r.width-W*zoom)/2;oy=(r.height-H*zoom)/2;render()},
@@ -253,6 +258,14 @@ al(){if(layers.length>=64)return toast('レイヤーは64枚までです');up();
 dl(){if(layers.length<2)return toast('最低1つのレイヤーが必要です');if(!confirm('レイヤー「'+L().name+'」を削除しますか？'))return;up();layers.splice(act,1);act=Math.min(act,layers.length-1);commit();render()},
 ml(d){const j=act+d;if(j<0||j>=layers.length)return;up();[layers[act],layers[j]]=[layers[j],layers[act]];act=j;commit();render()}};
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+let anc=[.5,.5];
+function buildAnc(){const g2=$('#ag');g2.innerHTML='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){const b=document.createElement('button');b.type='button';b.textContent=anc[0]==x/2&&anc[1]==y/2?'■':'□';b.onclick=()=>{anc=[x/2,y/2];buildAnc()};g2.append(b)}}
+function openResize(){$('#rw2').value=W;$('#rh2').value=H;buildAnc();$('#rd').returnValue='';$('#rd').showModal()}
+function resizeCv(nw,nh){if(nw==W&&nh==H)return;if((nw<W||nh<H)&&!confirm('小さくすると、はみ出した部分は削除されます。よろしいですか？'))return;
+const dx=Math.round((nw-W)*anc[0]),dy=Math.round((nh-H)*anc[1]);up();const old=layers;W=nw;H=nh;
+layers=old.map(l=>{const n=mkL(l.name);n.vis=l.vis;n.op=l.op;n.x.drawImage(l.c,dx,dy);return n});
+if(ref){ref.x+=dx;ref.y+=dy;syncRef()}setPv();fit();ui();save();toast('キャンバスを '+W+'×'+H+' に変更しました')}
+$('#rd').onclose=()=>{if($('#rd').returnValue!='ok')return;const w=+$('#rw2').value,h=+$('#rh2').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');resizeCv(w,h)};
 $('#nd').onclose=()=>{if($('#nd').returnValue!='ok')return;const w=+$('#nw').value,h=+$('#nh').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');if(confirm('現在の作品は消えます。新規作成しますか？'))newDoc(w,h)};
 $('#cc').oninput=e=>setColor(e.target.value);
 $('#hx').onchange=e=>{let v=e.target.value.trim();if(v[0]!='#')v='#'+v;if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setColor(r2h(...h2r(v)));else{toast('HEXカラーは #RRGGBB 形式で入力してください');e.target.value=color}};
