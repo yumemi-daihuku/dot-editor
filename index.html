@@ -55,6 +55,7 @@ body.ps #side{display:block}
 <div id="ll"></div><div class="row">不透明度 <input type="range" id="op" min="0" max="100" style="flex:1"></div>
 <h4>ツール設定</h4><div class="row">背景 <select id="bg"><option value="check">市松模様</option><option value="white">白</option><option value="black">黒</option></select></div><div class="row">ブラシ <input type="range" id="bs" min="1" max="16" value="1"><b id="bv">1</b></div>
 <label><input type="checkbox" id="fs"> 図形を塗りつぶす</label>
+<div class="row">バケツの範囲判定 <select id="bkm"><option value="all">全レイヤー(見た目)</option><option value="layer">現在のレイヤーのみ</option></select></div>
 <h4>参照画像 <small>(保存・出力されません)</small></h4><div class="row"><button onclick="fr.click()" title="画像をドット化せず、そのままの見た目で表示します">そのまま画像読込</button></div>
 <div id="rf" style="display:none"><div class="row">不透明度 <input type="range" id="ro" min="0" max="100" value="50" style="flex:1"></div>
 <div class="row">重なり <select id="rz"><option value="f">前面</option><option value="b">背面</option></select> <label><input type="checkbox" id="rv" checked> 表示</label></div>
@@ -69,6 +70,7 @@ body.ps #side{display:block}
 <dialog id="hd" style="max-width:600px;max-height:82vh;overflow:auto"><form method="dialog"><h3 style="margin:0 0 8px">操作説明</h3>
 <table style="border-collapse:collapse;font-size:13px;width:100%"><style>#hd td{border-top:1px solid var(--b);padding:4px 6px;vertical-align:top}#hd td:first-child{white-space:nowrap;color:#9ab}</style>
 <tr><td>ツール</td><td>左のツール欄に、アイコンと対応キーを表示(初期値: B ペン / E 消しゴム / G 塗りつぶし / I スポイト / L 直線 / R 四角形 / O 円形 / S 選択 / M 参照画像 / H 移動)<br>キー表示をクリック → 任意のキーを押すと変更(他のツールと重なる場合は入れ替え、Escでキャンセル)</td></tr>
+<tr><td>バケツ</td><td>初期設定は、全レイヤーを重ねた見た目で領域を判定し、現在のレイヤーに塗ります。右パネルの「バケツの範囲判定」で、現在のレイヤーのみにも切替可</td></tr>
 <tr><td>画面のズーム</td><td>マウスホイール(カーソル位置が中心) / + - キー / ヘッダーの＋－ / スマホは2本指ピンチ</td></tr>
 <tr><td>画面の移動</td><td>Space+ドラッグ / 中ボタン・右ボタンのドラッグ / ✋ツール / スマホは2本指ドラッグ</td></tr>
 <tr><td>選択範囲</td><td>S で囲む → 内側をドラッグで移動、外側をドラッグで選び直し<br>Ctrl+ホイール → 選択範囲の拡大縮小 / スマホは選択範囲の内側で2本指ピンチ(外側なら画面ズーム)<br>Delete 削除 / Esc 解除 / Ctrl+C コピー / Ctrl+V 貼付 / Ctrl+D 複製<br>上部のバー: 回転 ↻↺ 反転 ⇋⇅ 拡大縮小 ×2 ×½ ％</td></tr>
@@ -118,9 +120,11 @@ for(let y=y0;y<=y1;y++){const w=rx*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2)),l=Mat
 for(let x=x0;x<=x1;x++){const h=ry*Math.sqrt(Math.max(0,1-((x-cx)/rx)**2));o.push([x,Math.round(cy-h)],[x,Math.round(cy+h)])}
 return{o,f}}
 function paint(cx,s){cx.fillStyle=color;if(fillShape)for(const[x,y]of s.f)cx.fillRect(x,y,1,1);for(const[x,y]of s.o)dot(cx,x,y,false)}
-function flood(x,y){const l=L(),id=l.x.getImageData(0,0,W,H),d=id.data,i0=(y*W+x)*4,t=[d[i0],d[i0+1],d[i0+2],d[i0+3]],[r,gg,b]=h2r(color);
-if(t[3]==255&&t[0]==r&&t[1]==gg&&t[2]==b)return;const st=[x,y];
-while(st.length){const cy=st.pop(),cx=st.pop(),i=(cy*W+cx)*4;if(d[i]!=t[0]||d[i+1]!=t[1]||d[i+2]!=t[2]||d[i+3]!=t[3])continue;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;
+let bk='all';try{bk=localStorage.getItem('pixelart-bk')=='layer'?'layer':'all'}catch(_){}
+function flood(x,y){const l=L(),id=l.x.getImageData(0,0,W,H),d=id.data,sd=bk=='all'?flat().getContext('2d').getImageData(0,0,W,H).data:d,i0=(y*W+x)*4,t=[sd[i0],sd[i0+1],sd[i0+2],sd[i0+3]],[r,gg,b]=h2r(color);
+if(bk!='all'&&t[3]==255&&t[0]==r&&t[1]==gg&&t[2]==b)return;
+const seen=new Uint8Array(W*H),st=[x,y];
+while(st.length){const cy=st.pop(),cx=st.pop(),k=cy*W+cx;if(seen[k])continue;const i=k*4;if(sd[i]!=t[0]||sd[i+1]!=t[1]||sd[i+2]!=t[2]||sd[i+3]!=t[3])continue;seen[k]=1;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;
 if(cx>0)st.push(cx-1,cy);if(cx<W-1)st.push(cx+1,cy);if(cy>0)st.push(cx,cy-1);if(cy<H-1)st.push(cx,cy+1)}
 l.x.putImageData(id,0,0)}
 function flat(){const c=mk(),x=c.getContext('2d');for(const l of layers)if(l.vis){x.globalAlpha=l.op;x.drawImage(l.c,0,0)}return c}
@@ -271,6 +275,7 @@ $('#cc').oninput=e=>setColor(e.target.value);
 $('#hx').onchange=e=>{let v=e.target.value.trim();if(v[0]!='#')v='#'+v;if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setColor(r2h(...h2r(v)));else{toast('HEXカラーは #RRGGBB 形式で入力してください');e.target.value=color}};
 $('#bs').oninput=e=>{size=+e.target.value;$('#bv').textContent=size};
 $('#bg').value=bgm;$('#bg').onchange=e=>{bgm=e.target.value;try{localStorage.setItem('pixelart-bg',bgm)}catch(_){}render()};
+$('#bkm').value=bk;$('#bkm').onchange=e=>{bk=e.target.value;try{localStorage.setItem('pixelart-bk',bk)}catch(_){}};
 $('#fs').onchange=e=>fillShape=e.target.checked;
 $('#op').oninput=e=>{L().op=e.target.value/100;render()};$('#op').onchange=()=>{save()};
 $('#op').onpointerdown=()=>up();
