@@ -32,11 +32,19 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 #pb{display:none}
 #sb.rf .ls{display:none}
 #sb{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:none;gap:4px;background:#000a;padding:4px;border-radius:6px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:96%}
+#dock{display:none}
 @media(max-width:760px){
-body{grid-template:44px 46px 1fr 26px/1fr;grid-template-areas:"t" "l" "c" "s"}
-#top b{display:none}#pb{display:inline-block}button{min-height:34px}
-#tools{flex-direction:row;border-right:0;border-bottom:1px solid var(--b);overflow-x:auto;overflow-y:hidden;align-items:center}
-#tools button{flex:0 0 68px;height:36px}
+body{grid-template:44px 1fr auto 26px/1fr;grid-template-areas:"t" "c" "d" "s"}
+#top b{display:none}#pb{display:inline-block}button{min-height:36px}
+#dock{grid-area:d;display:flex;flex-direction:column;gap:6px;padding:6px 8px;background:var(--p);border-top:1px solid var(--b)}
+.dr{display:flex;gap:6px;align-items:center}
+#dock input[type=color]{width:44px;height:36px;padding:0;border:1px solid var(--b);background:none;flex:0 0 auto}
+#dock input[type=text]{width:84px}
+#tb{min-width:68px;font-size:20px}
+#dp{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}#dp i{flex:0 0 auto;width:28px;height:28px}
+#tools{display:none}
+body.tm #tools{display:grid;grid-template-columns:repeat(4,64px);gap:6px;position:fixed;left:8px;bottom:calc(var(--dh,170px) + 32px);z-index:6;padding:8px;background:var(--p);border:1px solid var(--a);border-radius:8px}
+#tools button{height:46px;justify-content:center;padding:0}.kb{display:none}
 #side{display:none;position:fixed;left:0;right:0;bottom:26px;max-height:52vh;z-index:5;border:0;border-top:2px solid var(--a)}
 body.ps #side{display:block}
 .sw i{width:26px;height:26px}
@@ -66,6 +74,10 @@ body.ps #side{display:block}
 <label><input type="checkbox" id="wh"> 透明部分を白にする</label>
 <div class="row">画像配置 <select id="im"><option value="fit">縦横比維持</option><option value="str">全体に合わせる</option></select></div>
 </aside>
+<section id="dock"><div class="dr"><button id="tb" onclick="document.body.classList.toggle('tm')" title="ツールを選ぶ"></button><input type="color" id="dc" value="#000000"><input type="text" id="dh" maxlength="7" value="#000000"><button onclick="undo()" title="元に戻す">↶</button><button onclick="redo()" title="やり直し">↷</button><button onclick="fit()" title="全体表示">全体</button></div>
+<div class="dr sw" id="dp"></div>
+<div class="dr">ブラシ <input type="range" id="ds" min="1" max="16" value="1" style="flex:1"><b id="dv">1</b><label><input type="checkbox" id="dfs"> 塗</label></div>
+<div class="dr"><select id="dl" style="flex:1;min-width:0"></select><button onclick="A.al()" title="レイヤー追加">＋</button><button onclick="A.dl()" title="レイヤー削除">削除</button></div></section>
 <footer id="st"><span id="zs"></span><span id="ps"></span><span id="as">自動保存: -</span></footer>
 <div id="toast"></div>
 <dialog id="hd" style="max-width:600px;max-height:82vh;overflow:auto"><form method="dialog"><h3 style="margin:0 0 8px">操作説明</h3>
@@ -77,6 +89,7 @@ body.ps #side{display:block}
 <tr><td>選択範囲</td><td>S で囲む → 内側をドラッグで移動、外側をドラッグで選び直し<br>Ctrl+ホイール → 選択範囲の拡大縮小 / スマホは選択範囲の内側で2本指ピンチ(外側なら画面ズーム)<br>Delete 削除 / Esc 解除 / Ctrl+C コピー / Ctrl+V 貼付 / Ctrl+D 複製<br>上部のバー: 回転 ↻↺ 反転 ⇋⇅ 拡大縮小 ×2 ×½ ％</td></tr>
 <tr><td>キャンバスサイズ</td><td>ヘッダーの「サイズ変更」で幅・高さを変更(絵は拡大縮小されず、元の絵を置く位置を9か所から選択)</td></tr>
 <tr><td>参照画像</td><td>Mキーで選択 → ドラッグで移動 / Ctrl+ホイール・スマホは画像の上で2本指ピンチで拡大縮小 / 上部のバーで回転・反転・拡大縮小(％)</td></tr>
+<tr><td>スマホの画面</td><td>上にキャンバス、下に操作パネル(ツールボタン▾ / 色 / パレット / ブラシ / レイヤー選択)。ツールボタンを押すとツール一覧が開きます。ヘッダーの「パネル」で、レイヤー管理・出力・参照画像などの詳細を開閉</td></tr>
 <tr><td>履歴・保存</td><td>Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直し / Ctrl+S 保存(.pixelart) / 自動保存あり</td></tr>
 <tr><td>中心線</td><td>ヘッダーの「中心線」で、縦横の中心を示す点線を表示/非表示(PNG出力・保存データには含まれません)。偶数サイズは中央のドットの境目、奇数サイズは中央のドットの真ん中を通ります</td></tr>
 <tr><td>その他</td><td>パレットの色は右クリックで削除 / レイヤー名はダブルクリックで変更 / 参照画像は保存・出力されません</td></tr></table>
@@ -109,7 +122,7 @@ function up(){sel=null;pushU()}
 function undo(){if(!undoS.length)return toast('これ以上戻せません');redoS.push(snap());restore(undoS.pop())}
 function redo(){if(!redoS.length)return toast('やり直す操作がありません');undoS.push(snap());restore(redoS.pop())}
 function newDoc(w,h){sel=null;W=w;H=h;layers=[mkL('レイヤー1')];act=0;undoS=[];redoS=[];setPv();fit();ui();save()}
-function setColor(c){color=c.toLowerCase();$('#cc').value=color;$('#hx').value=color;ui()}
+function setColor(c){color=c.toLowerCase();$('#cc').value=color;$('#hx').value=color;$('#dc').value=color;$('#dh').value=color;ui()}
 function useColor(){recent=[color,...recent.filter(c=>c!=color)].slice(0,12)}
 const h2r=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const r2h=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -255,14 +268,16 @@ if(m=='lasso')finishLasso(drag.pts);if(m!='pan'&&m!='ref'&&m!='lasso'&&m!='move'
 cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey&&tool=='ref'&&ref){refScale(Math.exp(-Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode==1?33:1)))*.001));return}
 if(e.ctrlKey&&tool=='lasso'&&sel&&L().vis&&ensureOrig()){const dy=Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode==1?33:1)));setSelScale(sel.orig.f*Math.exp(-dy*.001));save();return}zoomAt(e.deltaY<0?1:-1,e.clientX,e.clientY)},{passive:false});
 new ResizeObserver(render).observe(cv);
-function setTool(t){tool=t;if(t!='lasso')sel=null;ui();render()}
+function setTool(t){document.body.classList.remove('tm');tool=t;if(t!='lasso')sel=null;ui();render()}
 function ui(){$('#tools').innerHTML='';TL.forEach(([k,i,t])=>{const b=document.createElement('button'),ic=document.createElement('span'),kb=document.createElement('span');ic.textContent=i;
 b.title=t.split(' (')[0]+' ('+keys[k].toUpperCase()+(k=='pan'?' / Space+ドラッグ':'')+')';b.className=tool==k?'on':'';b.onclick=()=>setTool(k);
 kb.className='kb'+(capKey==k?' cap':'');kb.textContent=capKey==k?'…':keys[k].toUpperCase();kb.title='クリック後に任意のキーを押すと、ショートカットを変更できます(Escでキャンセル)';
 kb.onclick=e=>{e.stopPropagation();capKey=capKey==k?null:k;ui()};b.append(ic,kb);$('#tools').append(b)});
 $('#gb').className=grid?'on':'';$('#cb').className=guide?'on':'';$('#sz').textContent='キャンバス '+W+'×'+H;
 const sw=(el,arr,del)=>{el.innerHTML='';arr.forEach((c,i)=>{const s=document.createElement('i');s.style.background=c;s.title=c;if(c==color)s.className='cur';s.onclick=()=>setColor(c);if(del)s.oncontextmenu=e=>{e.preventDefault();palette.splice(i,1);ui();save()};el.append(s)})};
-sw($('#pl'),palette,1);sw($('#rc'),recent);
+sw($('#pl'),palette,1);sw($('#rc'),recent);sw($('#dp'),[...palette,...recent]);
+$('#tb').textContent=TL.find(t=>t[0]==tool)[1]+' ▾';
+const dl=$('#dl');dl.innerHTML='';for(let i=layers.length-1;i>=0;i--)dl.add(new Option(layers[i].name+(layers[i].vis?'':' (非表示)'),i,false,i==act));
 const ll=$('#ll');ll.innerHTML='';for(let i=layers.length-1;i>=0;i--){const l=layers[i],d=document.createElement('div');d.className=i==act?'cur':'';
 const eye=document.createElement('button');eye.textContent=l.vis?'👁':'－';eye.title='表示/非表示';eye.onclick=e=>{e.stopPropagation();up();l.vis=!l.vis;ui();render();save()};
 const n=document.createElement('span');n.textContent=l.name;n.title='ダブルクリックで名前変更';n.ondblclick=()=>{const v=prompt('レイヤー名',l.name);if(v){up();l.name=v.slice(0,40);ui();save()}};
@@ -288,11 +303,13 @@ if(ref){ref.x+=dx;ref.y+=dy;syncRef()}setPv();fit();ui();save();toast('キャン
 $('#rd').onclose=()=>{if($('#rd').returnValue!='ok')return;const w=+$('#rw2').value,h=+$('#rh2').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');resizeCv(w,h)};
 $('#nd').onclose=()=>{if($('#nd').returnValue!='ok')return;const w=+$('#nw').value,h=+$('#nh').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');if(confirm('現在の作品は消えます。新規作成しますか？'))newDoc(w,h)};
 $('#cc').oninput=e=>setColor(e.target.value);
+$('#dh').onchange=e=>$('#hx').onchange(e);
 $('#hx').onchange=e=>{let v=e.target.value.trim();if(v[0]!='#')v='#'+v;if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setColor(r2h(...h2r(v)));else{toast('HEXカラーは #RRGGBB 形式で入力してください');e.target.value=color}};
-$('#bs').oninput=e=>{size=+e.target.value;$('#bv').textContent=size};
+function setSize(v){size=v;$('#bv').textContent=v;$('#bs').value=v;$('#ds').value=v;$('#dv').textContent=v}
+$('#bs').oninput=e=>setSize(+e.target.value);$('#ds').oninput=e=>setSize(+e.target.value);
 $('#bg').value=bgm;$('#bg').onchange=e=>{bgm=e.target.value;try{localStorage.setItem('pixelart-bg',bgm)}catch(_){}render()};
 $('#bkm').value=bk;$('#bkm').onchange=e=>{bk=e.target.value;try{localStorage.setItem('pixelart-bk',bk)}catch(_){}};
-$('#fs').onchange=e=>fillShape=e.target.checked;
+const setFS=v=>{fillShape=v;$('#fs').checked=v;$('#dfs').checked=v};$('#fs').onchange=e=>setFS(e.target.checked);$('#dfs').onchange=e=>setFS(e.target.checked);
 $('#op').oninput=e=>{L().op=e.target.value/100;render()};$('#op').onchange=()=>{save()};
 $('#op').onpointerdown=()=>up();
 const hexOK=c=>typeof c=='string'&&/^#[0-9a-f]{6}$/i.test(c);
@@ -318,6 +335,10 @@ i.onerror=()=>{URL.revokeObjectURL(u);toast('画像を読み込めませんで�
 i.onload=()=>{URL.revokeObjectURL(u);up();const l=mkL(f.name.slice(0,30));l.x.imageSmoothingEnabled=false;
 if($('#im').value=='str')l.x.drawImage(i,0,0,W,H);else{const s=Math.min(W/i.width,H/i.height),w=Math.max(1,Math.round(i.width*s)),h=Math.max(1,Math.round(i.height*s));l.x.drawImage(i,Math.floor((W-w)/2),Math.floor((H-h)/2),w,h)}
 layers.splice(act+1,0,l);act++;commit();render();toast('画像をレイヤーとして読み込みました')};i.src=u};
+$('#dc').oninput=e=>setColor(e.target.value);
+$('#dl').onchange=e=>{sel=null;act=+e.target.value;ui();render()};
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dh',$('#dock').offsetHeight+'px')).observe($('#dock'));
+addEventListener('pointerdown',e=>{if(document.body.classList.contains('tm')&&!e.target.closest('#tools,#tb'))document.body.classList.remove('tm')});
 addEventListener('pointerdown',e=>{if(capKey&&!e.target.classList.contains('kb')){capKey=null;ui()}});
 addEventListener('keydown',e=>{
 if(capKey){e.preventDefault();const k=e.key.toLowerCase();if(['shift','control','alt','meta'].includes(k))return;
