@@ -45,7 +45,7 @@ body.ps #side{display:block}
 <header id="top"><b>■ ドット絵エディタ</b><button id="pb" onclick="document.body.classList.toggle('ps')" title="色・レイヤーなどのパネルを開閉">パネル</button>
 <button onclick="A.nw()" title="新規作成">新規</button><button onclick="openResize()" title="キャンバスの幅・高さを変更(絵は拡大縮小されません)">サイズ変更</button><button onclick="fo.click()" title="プロジェクトを開く(.pixelart)">開く</button><button onclick="A.sv()" title="保存 (Ctrl+S)">保存</button><button onclick="A.png()" title="PNG出力">PNG出力</button><button onclick="fi.click()" title="画像を新規レイヤーとして読み込み">画像読込</button>
 <button onclick="undo()" title="元に戻す (Ctrl+Z)">↶</button><button onclick="redo()" title="やり直し (Ctrl+Y)">↷</button>
-<button onclick="zoomAt(1)" title="拡大 (+)">＋</button><button onclick="zoomAt(-1)" title="縮小 (-)">－</button><button onclick="fit()" title="全体表示">全体</button><button onclick="A.rs()" title="表示位置リセット">位置リセット</button><button onclick="$('#hd').showModal()" title="操作方法の一覧">操作説明</button><button id="gb" onclick="grid=!grid;ui();render()" title="グリッド">グリッド</button><span id="sz"></span></header>
+<button onclick="zoomAt(1)" title="拡大 (+)">＋</button><button onclick="zoomAt(-1)" title="縮小 (-)">－</button><button onclick="fit()" title="全体表示">全体</button><button onclick="A.rs()" title="表示位置リセット">位置リセット</button><button onclick="$('#hd').showModal()" title="操作方法の一覧">操作説明</button><button id="gb" onclick="grid=!grid;ui();render()" title="グリッド">グリッド</button><button id="cb" onclick="guide=!guide;try{localStorage.setItem('pixelart-guide',guide?'1':'0')}catch(_){}ui();render()" title="縦横の中心線を表示(PNG出力には含まれません)">中心線</button><span id="sz"></span></header>
 <nav id="tools"></nav>
 <main id="cvw"><canvas id="cv"></canvas><div id="sb"><button class="ls" onclick="copySel()" title="コピー (Ctrl+C)">コピー</button><button class="ls" onclick="pasteClip()" title="貼り付け (Ctrl+V)">貼付</button><button class="ls" onclick="dupSel()" title="複製 (Ctrl+D)">複製</button><button onclick="xform('cw')" title="右に90°回転">↻</button><button onclick="xform('ccw')" title="左に90°回転">↺</button><button onclick="xform('h')" title="左右反転">⇋</button><button onclick="xform('v')" title="上下反転">⇅</button><button onclick="xscale(2)" title="2倍に拡大">×2</button><button onclick="xscale(.5)" title="半分に縮小">×½</button><button onclick="scalePrompt()" title="倍率(%)を指定して拡大・縮小">％</button></div></main>
 <aside id="side">
@@ -78,6 +78,7 @@ body.ps #side{display:block}
 <tr><td>キャンバスサイズ</td><td>ヘッダーの「サイズ変更」で幅・高さを変更(絵は拡大縮小されず、元の絵を置く位置を9か所から選択)</td></tr>
 <tr><td>参照画像</td><td>Mキーで選択 → ドラッグで移動 / Ctrl+ホイール・スマホは画像の上で2本指ピンチで拡大縮小 / 上部のバーで回転・反転・拡大縮小(％)</td></tr>
 <tr><td>履歴・保存</td><td>Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直し / Ctrl+S 保存(.pixelart) / 自動保存あり</td></tr>
+<tr><td>中心線</td><td>ヘッダーの「中心線」で、縦横の中心を示す点線を表示/非表示(PNG出力・保存データには含まれません)。偶数サイズは中央のドットの境目、奇数サイズは中央のドットの真ん中を通ります</td></tr>
 <tr><td>その他</td><td>パレットの色は右クリックで削除 / レイヤー名はダブルクリックで変更 / 参照画像は保存・出力されません</td></tr></table>
 <div class="row"><button value="x">閉じる</button></div></form></dialog>
 <dialog id="rd"><form method="dialog"><div class="row"><b>キャンバスサイズの変更</b></div><div class="row">幅 <input type="number" id="rw2" min="1" max="512"> 高さ <input type="number" id="rh2" min="1" max="512"></div>
@@ -130,6 +131,7 @@ while(st.length){const cy=st.pop(),cx=st.pop(),k=cy*W+cx;if(seen[k])continue;con
 if(cx>0)st.push(cx-1,cy);if(cx<W-1)st.push(cx+1,cy);if(cy>0)st.push(cx,cy-1);if(cy<H-1)st.push(cx,cy+1)}
 l.x.putImageData(id,0,0)}
 function flat(){const c=mk(),x=c.getContext('2d');for(const l of layers)if(l.vis){x.globalAlpha=l.op;x.drawImage(l.c,0,0)}return c}
+let guide=true;try{guide=localStorage.getItem('pixelart-guide')!='0'}catch(_){}
 let bgm='check',patZ=0,patV=null;try{bgm=localStorage.getItem('pixelart-bg')||'check'}catch(_){}
 if(!['check','white','black'].includes(bgm))bgm='check';
 function getPat(z){if(patZ!=z){patZ=z;const c=document.createElement('canvas');c.width=c.height=z*2;const x=c.getContext('2d');x.fillStyle='#ccc';x.fillRect(0,0,z*2,z*2);x.fillStyle='#999';x.fillRect(0,0,z,z);x.fillRect(z,z,z,z);patV=g.createPattern(c,'repeat')}return patV}
@@ -140,6 +142,7 @@ for(const l of layers)if(l.vis){g.globalAlpha=l.op;g.drawImage(l.c,ox,oy,cw,ch)}
 if(ref&&ref.front)drawRef();
 g.globalAlpha=1;if(drag&&drag.m=='shape')g.drawImage(pv,ox,oy,cw,ch);
 if(grid&&zoom>=6){g.strokeStyle='rgba(128,128,128,.4)';g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x++){g.moveTo(ox+x*zoom+.5,oy);g.lineTo(ox+x*zoom+.5,oy+ch)}for(let y=0;y<=H;y++){g.moveTo(ox,oy+y*zoom+.5);g.lineTo(ox+cw,oy+y*zoom+.5)}g.stroke()}
+if(guide){const cx=Math.round(ox+W*zoom/2)+.5,cy=Math.round(oy+H*zoom/2)+.5;g.strokeStyle='rgba(255,60,200,.85)';g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(cx,oy);g.lineTo(cx,oy+H*zoom);g.moveTo(ox,cy);g.lineTo(ox+W*zoom,cy);g.stroke();g.setLineDash([])}
 $('#sb').style.display=tool=='lasso'||(tool=='ref'&&ref)?'flex':'none';$('#sb').className=tool=='ref'?'rf':'';drawSel();g.restore();g.strokeStyle='#000';g.strokeRect(ox-.5,oy-.5,cw+1,ch+1);$('#zs').textContent='ズーム '+Math.round(zoom*100)+'% / '+W+'×'+H}
 let ref=null,sel=null,clip=null;
 function rd(){const h=ref.w*ref.i.height/ref.i.width;return ref.rot&1?{w:h,h:ref.w}:{w:ref.w,h}}
@@ -257,7 +260,7 @@ function ui(){$('#tools').innerHTML='';TL.forEach(([k,i,t])=>{const b=document.c
 b.title=t.split(' (')[0]+' ('+keys[k].toUpperCase()+(k=='pan'?' / Space+ドラッグ':'')+')';b.className=tool==k?'on':'';b.onclick=()=>setTool(k);
 kb.className='kb'+(capKey==k?' cap':'');kb.textContent=capKey==k?'…':keys[k].toUpperCase();kb.title='クリック後に任意のキーを押すと、ショートカットを変更できます(Escでキャンセル)';
 kb.onclick=e=>{e.stopPropagation();capKey=capKey==k?null:k;ui()};b.append(ic,kb);$('#tools').append(b)});
-$('#gb').className=grid?'on':'';$('#sz').textContent='キャンバス '+W+'×'+H;
+$('#gb').className=grid?'on':'';$('#cb').className=guide?'on':'';$('#sz').textContent='キャンバス '+W+'×'+H;
 const sw=(el,arr,del)=>{el.innerHTML='';arr.forEach((c,i)=>{const s=document.createElement('i');s.style.background=c;s.title=c;if(c==color)s.className='cur';s.onclick=()=>setColor(c);if(del)s.oncontextmenu=e=>{e.preventDefault();palette.splice(i,1);ui();save()};el.append(s)})};
 sw($('#pl'),palette,1);sw($('#rc'),recent);
 const ll=$('#ll');ll.innerHTML='';for(let i=layers.length-1;i>=0;i--){const l=layers[i],d=document.createElement('div');d.className=i==act?'cur':'';
