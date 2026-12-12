@@ -30,6 +30,7 @@ input[type=number],input[type=text],select{background:var(--bg);border:1px solid
 input[type=number]{width:70px}
 input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 #pb{display:none}
+#sb.rf .ls{display:none}
 #sb{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:none;gap:4px;background:#000a;padding:4px;border-radius:6px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:96%}
 @media(max-width:760px){
 body{grid-template:44px 46px 1fr 26px/1fr;grid-template-areas:"t" "l" "c" "s"}
@@ -46,7 +47,7 @@ body.ps #side{display:block}
 <button onclick="undo()" title="元に戻す (Ctrl+Z)">↶</button><button onclick="redo()" title="やり直し (Ctrl+Y)">↷</button>
 <button onclick="zoomAt(1)" title="拡大 (+)">＋</button><button onclick="zoomAt(-1)" title="縮小 (-)">－</button><button onclick="fit()" title="全体表示">全体</button><button onclick="A.rs()" title="表示位置リセット">位置リセット</button><button onclick="$('#hd').showModal()" title="操作方法の一覧">操作説明</button><button id="gb" onclick="grid=!grid;ui();render()" title="グリッド">グリッド</button><span id="sz"></span></header>
 <nav id="tools"></nav>
-<main id="cvw"><canvas id="cv"></canvas><div id="sb"><button onclick="copySel()" title="コピー (Ctrl+C)">コピー</button><button onclick="pasteClip()" title="貼り付け (Ctrl+V)">貼付</button><button onclick="dupSel()" title="複製 (Ctrl+D)">複製</button><button onclick="xform('cw')" title="右に90°回転">↻</button><button onclick="xform('ccw')" title="左に90°回転">↺</button><button onclick="xform('h')" title="左右反転">⇋</button><button onclick="xform('v')" title="上下反転">⇅</button><button onclick="xscale(2)" title="2倍に拡大">×2</button><button onclick="xscale(.5)" title="半分に縮小">×½</button><button onclick="scalePrompt()" title="倍率(%)を指定して拡大・縮小">％</button></div></main>
+<main id="cvw"><canvas id="cv"></canvas><div id="sb"><button class="ls" onclick="copySel()" title="コピー (Ctrl+C)">コピー</button><button class="ls" onclick="pasteClip()" title="貼り付け (Ctrl+V)">貼付</button><button class="ls" onclick="dupSel()" title="複製 (Ctrl+D)">複製</button><button onclick="xform('cw')" title="右に90°回転">↻</button><button onclick="xform('ccw')" title="左に90°回転">↺</button><button onclick="xform('h')" title="左右反転">⇋</button><button onclick="xform('v')" title="上下反転">⇅</button><button onclick="xscale(2)" title="2倍に拡大">×2</button><button onclick="xscale(.5)" title="半分に縮小">×½</button><button onclick="scalePrompt()" title="倍率(%)を指定して拡大・縮小">％</button></div></main>
 <aside id="side">
 <h4>色</h4><div class="row"><input type="color" id="cc" value="#000000"><input type="text" id="hx" size="8" maxlength="7" value="#000000"></div>
 <h4>パレット <small>(右クリックで削除)</small></h4><div class="sw" id="pl"></div><div class="row"><button onclick="A.ac()">＋ 現在色を追加</button></div>
@@ -75,6 +76,7 @@ body.ps #side{display:block}
 <tr><td>画面の移動</td><td>Space+ドラッグ / 中ボタン・右ボタンのドラッグ / ✋ツール / スマホは2本指ドラッグ</td></tr>
 <tr><td>選択範囲</td><td>S で囲む → 内側をドラッグで移動、外側をドラッグで選び直し<br>Ctrl+ホイール → 選択範囲の拡大縮小 / スマホは選択範囲の内側で2本指ピンチ(外側なら画面ズーム)<br>Delete 削除 / Esc 解除 / Ctrl+C コピー / Ctrl+V 貼付 / Ctrl+D 複製<br>上部のバー: 回転 ↻↺ 反転 ⇋⇅ 拡大縮小 ×2 ×½ ％</td></tr>
 <tr><td>キャンバスサイズ</td><td>ヘッダーの「サイズ変更」で幅・高さを変更(絵は拡大縮小されず、元の絵を置く位置を9か所から選択)</td></tr>
+<tr><td>参照画像</td><td>Mキーで選択 → ドラッグで移動 / Ctrl+ホイール・スマホは画像の上で2本指ピンチで拡大縮小 / 上部のバーで回転・反転・拡大縮小(％)</td></tr>
 <tr><td>履歴・保存</td><td>Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直し / Ctrl+S 保存(.pixelart) / 自動保存あり</td></tr>
 <tr><td>その他</td><td>パレットの色は右クリックで削除 / レイヤー名はダブルクリックで変更 / 参照画像は保存・出力されません</td></tr></table>
 <div class="row"><button value="x">閉じる</button></div></form></dialog>
@@ -138,11 +140,17 @@ for(const l of layers)if(l.vis){g.globalAlpha=l.op;g.drawImage(l.c,ox,oy,cw,ch)}
 if(ref&&ref.front)drawRef();
 g.globalAlpha=1;if(drag&&drag.m=='shape')g.drawImage(pv,ox,oy,cw,ch);
 if(grid&&zoom>=6){g.strokeStyle='rgba(128,128,128,.4)';g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x++){g.moveTo(ox+x*zoom+.5,oy);g.lineTo(ox+x*zoom+.5,oy+ch)}for(let y=0;y<=H;y++){g.moveTo(ox,oy+y*zoom+.5);g.lineTo(ox+cw,oy+y*zoom+.5)}g.stroke()}
-$('#sb').style.display=tool=='lasso'?'flex':'none';drawSel();g.restore();g.strokeStyle='#000';g.strokeRect(ox-.5,oy-.5,cw+1,ch+1);$('#zs').textContent='ズーム '+Math.round(zoom*100)+'% / '+W+'×'+H}
+$('#sb').style.display=tool=='lasso'||(tool=='ref'&&ref)?'flex':'none';$('#sb').className=tool=='ref'?'rf':'';drawSel();g.restore();g.strokeStyle='#000';g.strokeRect(ox-.5,oy-.5,cw+1,ch+1);$('#zs').textContent='ズーム '+Math.round(zoom*100)+'% / '+W+'×'+H}
 let ref=null,sel=null,clip=null;
-function drawRef(){if(!ref.vis)return;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=ref.op;g.drawImage(ref.i,ox+ref.x*zoom,oy+ref.y*zoom,ref.w*zoom,ref.w*ref.i.height/ref.i.width*zoom);g.restore()}
-function syncRef(){$('#rf').style.display=ref?'block':'none';if(!ref)return;const r=v=>Math.round(v*10)/10;$('#rx').value=r(ref.x);$('#ry').value=r(ref.y);$('#rw').value=r(ref.w)}
-function refFit(){if(!ref)return;const s=Math.min(W/ref.i.width,H/ref.i.height);ref.w=ref.i.width*s;ref.x=(W-ref.w)/2;ref.y=(H-ref.i.height*s)/2;syncRef();render()}
+function rd(){const h=ref.w*ref.i.height/ref.i.width;return ref.rot&1?{w:h,h:ref.w}:{w:ref.w,h}}
+function drawRef(){if(!ref.vis)return;const d=rd(),h=ref.w*ref.i.height/ref.i.width;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=ref.op;
+g.translate(ox+(ref.x+d.w/2)*zoom,oy+(ref.y+d.h/2)*zoom);g.scale(ref.fx?-1:1,ref.fy?-1:1);g.rotate(ref.rot*Math.PI/2);g.drawImage(ref.i,-ref.w*zoom/2,-h*zoom/2,ref.w*zoom,h*zoom);g.restore()}
+function refXform(k){const d=rd(),cx=ref.x+d.w/2,cy=ref.y+d.h/2,mir=(ref.fx?-1:1)*(ref.fy?-1:1)<0;
+if(k=='h')ref.fx=!ref.fx;else if(k=='v')ref.fy=!ref.fy;else ref.rot=(ref.rot+((k=='cw')!=mir?1:3))%4;
+const n=rd();ref.x=cx-n.w/2;ref.y=cy-n.h/2;syncRef();render()}
+function refScale(f){const d=rd(),cx=ref.x+d.w/2,cy=ref.y+d.h/2;ref.w=Math.max(1,Math.min(8192,ref.w*f));const n=rd();ref.x=cx-n.w/2;ref.y=cy-n.h/2;syncRef();render()}
+function syncRef(){$('#rf').style.display=ref?'block':'none';if(!ref)return;const r=v=>Math.round(v*10)/10;$('#rx').value=r(ref.x);$('#ry').value=r(ref.y);$('#rw').value=r(rd().w)}
+function refFit(){if(!ref)return;let d=rd();ref.w*=Math.min(W/d.w,H/d.h);d=rd();ref.x=(W-d.w)/2;ref.y=(H-d.h)/2;syncRef();render()}
 function refDel(){ref=null;syncRef();render()}
 const fpos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/zoom,y:(e.clientY-r.top-oy)/zoom}};
 function inSel(p){const x=p.x-sel.dx,y=p.y-sel.dy;return x>=0&&y>=0&&x<W&&y<H&&!!sel.mask[y*W+x]}
@@ -159,7 +167,8 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!mask[i])continue;if(x
 sel={mask,ed,dx:0,dy:0,lifted:false};toast('選択しました。内側をドラッグで移動 / Delete で削除 / Esc で解除')}
 function drawSel(){const two=()=>{g.lineWidth=1;g.setLineDash([]);g.strokeStyle='#000';g.stroke();g.strokeStyle='#fff';g.setLineDash([4,4]);g.stroke();g.setLineDash([])};
 if(drag&&drag.m=='lasso'&&drag.pts.length>1){g.beginPath();drag.pts.forEach((q,i)=>{const a=ox+q.x*zoom,b=oy+q.y*zoom;i?g.lineTo(a,b):g.moveTo(a,b)});two()}
-if(sel){g.beginPath();const a=ox+sel.dx*zoom,b=oy+sel.dy*zoom;for(const e of sel.ed){g.moveTo(a+e[0]*zoom,b+e[1]*zoom);g.lineTo(a+e[2]*zoom,b+e[3]*zoom)}two()}}
+if(sel){g.beginPath();const a=ox+sel.dx*zoom,b=oy+sel.dy*zoom;for(const e of sel.ed){g.moveTo(a+e[0]*zoom,b+e[1]*zoom);g.lineTo(a+e[2]*zoom,b+e[3]*zoom)}two()}
+if(tool=='ref'&&ref&&ref.vis){const d=rd();g.beginPath();g.rect(ox+ref.x*zoom,oy+ref.y*zoom,d.w*zoom,d.h*zoom);two()}}
 function edges(m){const ed=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;if(x==0||!m[i-1])ed.push([x,y,x,y+1]);if(x==W-1||!m[i+1])ed.push([x+1,y,x+1,y+1]);if(y==0||!m[i-W])ed.push([x,y,x+1,y]);if(y==H-1||!m[i+W])ed.push([x,y+1,x+1,y+1])}return ed}
 function shiftMask(m,dx,dy){const n=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(m[i]){const x=i%W+dx,y=(i/W|0)+dy;if(x>=0&&y>=0&&x<W&&y<H)n[y*W+x]=1}return n}
 function bake(){sel.orig=null;if(!sel.lifted)lift();if(sel.dx||sel.dy){const c=mk();c.getContext('2d').drawImage(sel.fl,sel.dx,sel.dy);sel.fl=c;sel.mask=shiftMask(sel.mask,sel.dx,sel.dy);sel.dx=sel.dy=0;sel.ed=edges(sel.mask)}}
@@ -169,7 +178,7 @@ const mask=shiftMask(sel.mask,sel.dx,sel.dy);clip={w:W,h:H,fl,mask,ed:edges(mask
 function pasteClip(){if(!clip)return toast('コピーしたものがありません');if(clip.w!=W||clip.h!=H)return toast('キャンバスサイズが違うため貼り付けできません');if(!L().vis)return toast('非表示のレイヤーには貼り付けできません');
 pushU();tool='lasso';sel={mask:clip.mask,ed:clip.ed,dx:0,dy:0,lifted:true,base:L().x.getImageData(0,0,W,H),fl:clip.fl};applyMove();commit();render()}
 function dupSel(){if(!sel)return toast('選択範囲がありません');copySel();pasteClip();toast('複製しました。ドラッグで移動できます')}
-function xform(k){if(!sel)return toast('選択範囲がありません');if(!L().vis)return toast('非表示のレイヤーです');
+function xform(k){if(tool=='ref'){if(!ref)return toast('参照画像がありません');return refXform(k)}if(!sel)return toast('選択範囲がありません');if(!L().vis)return toast('非表示のレイヤーです');
 pushU();bake();const m=sel.mask;let x0=W,y0=H,x1=-1,y1=-1;
 for(let i=0;i<W*H;i++)if(m[i]){const x=i%W,y=i/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
 if(x1<0){L().x.putImageData(sel.base,0,0);sel=null;commit();render();return}
@@ -178,8 +187,8 @@ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!m[i])continue;c
 if(k=='h'){a=w-1-rx;b=ry}else if(k=='v'){a=rx;b=h-1-ry}else if(k=='cw'){a=h-1-ry;b=rx}else{a=ry;b=w-1-rx}
 const nx=x0+ox2+a,ny=y0+oy2+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;nd.data.set(fd.subarray(i*4,i*4+4),(ny*W+nx)*4);nm[ny*W+nx]=1}
 const c=mk();c.getContext('2d').putImageData(nd,0,0);sel.fl=c;sel.mask=nm;sel.ed=edges(nm);applyMove();commit();render()}
-function scalePrompt(){if(!sel)return toast('選択範囲がありません');const v=parseFloat(prompt('倍率(%)を入力してください (5〜1600)','200'));if(!isFinite(v)||v<5||v>1600)return v!==v||v==null?0:toast('5〜1600 の数値を入力してください');xscale(v/100)}
-function xscale(f){if(!sel)return toast('選択範囲がありません');if(!L().vis)return toast('非表示のレイヤーです');
+function scalePrompt(){if(tool=='ref'){if(!ref)return toast('参照画像がありません');const v=parseFloat(prompt('倍率(%)を入力してください (5〜1600)','200'));if(isFinite(v)&&v>=5&&v<=1600)refScale(v/100);return}if(!sel)return toast('選択範囲がありません');const v=parseFloat(prompt('倍率(%)を入力してください (5〜1600)','200'));if(!isFinite(v)||v<5||v>1600)return v!==v||v==null?0:toast('5〜1600 の数値を入力してください');xscale(v/100)}
+function xscale(f){if(tool=='ref'){if(!ref)return toast('参照画像がありません');return refScale(f)}if(!sel)return toast('選択範囲がありません');if(!L().vis)return toast('非表示のレイヤーです');
 pushU();bake();const m=sel.mask;let x0=W,y0=H,x1=-1,y1=-1;
 for(let i=0;i<W*H;i++)if(m[i]){const x=i%W,y=i/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
 if(x1<0){L().x.putImageData(sel.base,0,0);sel=null;commit();render();return}
@@ -208,12 +217,15 @@ const nd=new ImageData(W,H),nm=new Uint8Array(W*H),px=o.x0+Math.floor((o.w-nw)/2
 for(let b=0;b<nh;b++){const ny=py+b;if(ny<0||ny>=H)continue;const sy=Math.min(o.h-1,Math.floor((b+.5)*o.h/nh));
 for(let a=0;a<nw;a++){const nx=px+a;if(nx<0||nx>=W)continue;const k=sy*o.w+Math.min(o.w-1,Math.floor((a+.5)*o.w/nw));if(!o.cm[k])continue;nd.data.set(o.cd.data.subarray(k*4,k*4+4),(ny*W+nx)*4);nm[ny*W+nx]=1}}
 const c=mk();c.getContext('2d').putImageData(nd,0,0);sel.fl=c;sel.mask=nm;sel.ed=edges(nm);applyMove();render()}
-function trySelPinch(){if(tool!='lasso'||!sel||!L().vis)return false;const[a,b]=[...pt.values()];if(!inSel(pos({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2})))return false;
+function trySelPinch(){if(tool=='ref'&&ref){const[a,b]=[...pt.values()],p=pos({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2}),d=rd();
+if(p.x>=ref.x&&p.y>=ref.y&&p.x<ref.x+d.w&&p.y<ref.y+d.h){drag={m:'pinchref',d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),w0:ref.w};render();return true}return false}
+if(tool!='lasso'||!sel||!L().vis)return false;const[a,b]=[...pt.values()];if(!inSel(pos({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2})))return false;
 if(drag&&drag.m=='move'){sel.dx=drag.dx;sel.dy=drag.dy;applyMove();undoS.pop()}
 if(!ensureOrig())return false;drag={m:'pinchsel',d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),f0:sel.orig.f};render();return true}
 function startPinch(){if(trySelPinch())return;if(drag){if((drag.m=='free'||drag.m=='move')&&undoS.length)restore(undoS.pop());else if(drag.m=='shape')pvx.clearRect(0,0,W,H)}
 const[a,b]=[...pt.values()],r=cv.getBoundingClientRect();drag={m:'pinch',d0:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z0:zoom,ox0:ox,oy0:oy,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top};render()}
-function pinchMove(){if(drag.m=='pinchsel'){const[a,b]=[...pt.values()];setSelScale(drag.f0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0);return}
+function pinchMove(){if(drag.m=='pinchref'){const[a,b]=[...pt.values()];refScale(drag.w0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0/ref.w);return}
+if(drag.m=='pinchsel'){const[a,b]=[...pt.values()];setSelScale(drag.f0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0);return}
 const[a,b]=[...pt.values()],r=cv.getBoundingClientRect(),d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top,k=drag,nz=Math.max(1,Math.min(64,Math.round(k.z0*d/k.d0)));
 ox=cx-(k.cx-k.ox0)*nz/k.z0;oy=cy-(k.cy-k.oy0)*nz/k.z0;zoom=nz;render()}
 cv.oncontextmenu=e=>e.preventDefault();
@@ -227,17 +239,18 @@ if(tool=='lasso'){if(sel&&inSel(p)){pushU();sel.orig=null;if(!sel.lifted)lift();
 if(tool=='fill'){if(inb(p)){up();flood(p.x,p.y);useColor();commit();render()}return}
 if(tool=='pen'||tool=='eraser'){up();drag={m:'free'};last=p;dot(l.x,p.x,p.y,tool=='eraser')}
 else{drag={m:'shape',a:p,b:p};drawPv()}render()};
-cv.onpointermove=e=>{if(pt.has(e.pointerId))pt.set(e.pointerId,{x:e.clientX,y:e.clientY});if(drag&&(drag.m=='pinch'||drag.m=='pinchsel')){pinchMove();return}const p=pos(e);$('#ps').textContent='座標 '+p.x+', '+p.y;if(!drag)return;
+cv.onpointermove=e=>{if(pt.has(e.pointerId))pt.set(e.pointerId,{x:e.clientX,y:e.clientY});if(drag&&(drag.m=='pinch'||drag.m=='pinchsel'||drag.m=='pinchref')){pinchMove();return}const p=pos(e);$('#ps').textContent='座標 '+p.x+', '+p.y;if(!drag)return;
 if(drag.m=='pan'){ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y}
 else if(drag.m=='ref'){ref.x=drag.rx+(e.clientX-drag.x)/zoom;ref.y=drag.ry+(e.clientY-drag.y)/zoom;syncRef()}
 else if(drag.m=='lasso')drag.pts.push(fpos(e));
 else if(drag.m=='move'){sel.dx=drag.dx+p.x-drag.x;sel.dy=drag.dy+p.y-drag.y;applyMove()}
 else if(drag.m=='free'){bres(last.x,last.y,p.x,p.y,(x,y)=>dot(L().x,x,y,tool=='eraser'));last=p}
 else{drag.b=p;drawPv()}render()};
-cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);if(drag&&(drag.m=='pinch'||drag.m=='pinchsel')){if(pt.size<2){if(drag.m=='pinchsel')save();drag=null}render();return}if(!drag)return;const m=drag.m;
+cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);if(drag&&(drag.m=='pinch'||drag.m=='pinchsel'||drag.m=='pinchref')){if(pt.size<2){if(drag.m=='pinchsel')save();drag=null}render();return}if(!drag)return;const m=drag.m;
 if(m=='shape'){up();paint(L().x,shape(tool,drag.a,drag.b));pvx.clearRect(0,0,W,H)}
 if(m=='lasso')finishLasso(drag.pts);if(m!='pan'&&m!='ref'&&m!='lasso'&&m!='move'&&tool!='eraser')useColor();drag=null;if(m!='pan'&&m!='ref'&&m!='lasso')commit();render()};
-cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey&&tool=='lasso'&&sel&&L().vis&&ensureOrig()){const dy=Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode==1?33:1)));setSelScale(sel.orig.f*Math.exp(-dy*.001));save();return}zoomAt(e.deltaY<0?1:-1,e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey&&tool=='ref'&&ref){refScale(Math.exp(-Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode==1?33:1)))*.001));return}
+if(e.ctrlKey&&tool=='lasso'&&sel&&L().vis&&ensureOrig()){const dy=Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode==1?33:1)));setSelScale(sel.orig.f*Math.exp(-dy*.001));save();return}zoomAt(e.deltaY<0?1:-1,e.clientX,e.clientY)},{passive:false});
 new ResizeObserver(render).observe(cv);
 function setTool(t){tool=t;if(t!='lasso')sel=null;ui();render()}
 function ui(){$('#tools').innerHTML='';TL.forEach(([k,i,t])=>{const b=document.createElement('button'),ic=document.createElement('span'),kb=document.createElement('span');ic.textContent=i;
@@ -290,11 +303,11 @@ undoS=[];redoS=[];sel=null;setPv();fit();ui()}
 function save(){clearTimeout(sT);$('#as').textContent='自動保存: 保存中…';sT=setTimeout(()=>{try{localStorage.setItem('pixelart-auto',ser());$('#as').textContent='自動保存: 保存完了 '+new Date().toLocaleTimeString()}catch(e){$('#as').textContent='自動保存: 失敗';toast('自動保存に失敗しました(保存容量不足の可能性)。.pixelart で保存してください')}},700)}
 $('#fr').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
 i.onerror=()=>{URL.revokeObjectURL(u);toast('画像を読み込めませんでした')};
-i.onload=()=>{URL.revokeObjectURL(u);ref={i,x:0,y:0,w:1,op:.5,front:true,vis:true};$('#ro').value=50;$('#rz').value='f';$('#rv').checked=true;refFit();setTool('ref');toast('参照画像を読み込みました(🖼ツールでドラッグ移動)')};i.src=u};
+i.onload=()=>{URL.revokeObjectURL(u);ref={i,x:0,y:0,w:1,op:.5,front:true,vis:true,rot:0,fx:false,fy:false};$('#ro').value=50;$('#rz').value='f';$('#rv').checked=true;refFit();setTool('ref');toast('参照画像を読み込みました(🖼ツールでドラッグ移動)')};i.src=u};
 $('#ro').oninput=e=>{if(ref){ref.op=e.target.value/100;render()}};
 $('#rz').onchange=e=>{if(ref){ref.front=e.target.value=='f';render()}};
 $('#rv').onchange=e=>{if(ref){ref.vis=e.target.checked;render()}};
-const rn=(id,k)=>$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!ref||!isFinite(v)||(k=='w'&&v<=0)){syncRef();return}ref[k]=v;syncRef();render()};
+const rn=(id,k)=>$(id).onchange=e=>{const v=parseFloat(e.target.value);if(!ref||!isFinite(v)||(k=='w'&&v<=0)){syncRef();return}if(k=='w')ref.w*=v/rd().w;else ref[k]=v;syncRef();render()};
 rn('#rx','x');rn('#ry','y');rn('#rw','w');
 $('#fo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>60e6)return toast('ファイルが大きすぎます');try{await load(await f.text());save();toast('プロジェクトを読み込みました')}catch(x){toast('読み込み失敗: '+(x.message||'不正なファイル'));ui();render()}};
 $('#fi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
