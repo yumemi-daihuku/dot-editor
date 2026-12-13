@@ -31,6 +31,13 @@ input[type=number]{width:70px}
 input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 #pb{display:none}
 #sb.rf .ls{display:none}
+#cvw{display:flex;flex-direction:column}#cw{position:relative;flex:1;min-height:0}
+#fs{display:flex;gap:6px;align-items:center;padding:4px 6px;background:var(--p);border-top:1px solid var(--b);height:70px;flex:none}
+body.fh #fs{display:none}
+#fl{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0}
+.fb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:2px 3px;min-height:0!important}
+.fb canvas,#pw{height:40px;width:auto;max-width:90px;image-rendering:pixelated;background:repeating-conic-gradient(#999 0 25%,#ccc 0 50%) 0/8px 8px;flex:none}
+.fb span{font-size:11px}#fp{width:52px}
 #sb{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:none;gap:4px;background:#000a;padding:4px;border-radius:6px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:96%}
 #dock{display:none}
 @media(max-width:760px),(max-height:520px){
@@ -62,11 +69,12 @@ body.tm #tools{left:auto;right:308px;bottom:auto;top:44px;grid-template-columns:
 }
 </style></head><body>
 <header id="top"><b>■ ドット絵エディタ</b><button id="pb" onclick="document.body.classList.toggle('ps')" title="色・レイヤーなどのパネルを開閉">パネル</button>
-<button onclick="A.nw()" title="新規作成">新規</button><button onclick="openResize()" title="キャンバスの幅・高さを変更(絵は拡大縮小されません)">サイズ変更</button><button onclick="fo.click()" title="プロジェクトを開く(.pixelart)">開く</button><button onclick="A.sv()" title="保存 (Ctrl+S)">保存</button><button onclick="A.png()" title="PNG出力">PNG出力</button><button onclick="fi.click()" title="画像を新規レイヤーとして読み込み">画像読込</button>
+<button onclick="A.nw()" title="新規作成">新規</button><button onclick="openResize()" title="キャンバスの幅・高さを変更(絵は拡大縮小されません)">サイズ変更</button><button id="fb2" onclick="document.body.classList.toggle('fh');ui();render()" title="フレーム(アニメーション)バーの表示/非表示">フレーム</button><button onclick="openSheet()" title="全フレームを並べたスプライトシートを書き出し">スプライトシート</button><button onclick="fo.click()" title="プロジェクトを開く(.pixelart)">開く</button><button onclick="A.sv()" title="保存 (Ctrl+S)">保存</button><button onclick="A.png()" title="PNG出力">PNG出力</button><button onclick="fi.click()" title="画像を新規レイヤーとして読み込み">画像読込</button>
 <button onclick="undo()" title="元に戻す (Ctrl+Z)">↶</button><button onclick="redo()" title="やり直し (Ctrl+Y)">↷</button>
 <button onclick="zoomAt(1)" title="拡大 (+)">＋</button><button onclick="zoomAt(-1)" title="縮小 (-)">－</button><button onclick="fit()" title="全体表示">全体</button><button onclick="A.rs()" title="表示位置リセット">位置リセット</button><button onclick="$('#hd').showModal()" title="操作方法の一覧">操作説明</button><button id="gb" onclick="grid=!grid;ui();render()" title="グリッド">グリッド</button><button id="cb" onclick="guide=!guide;try{localStorage.setItem('pixelart-guide',guide?'1':'0')}catch(_){}ui();render()" title="縦横の中心線を表示(PNG出力には含まれません)">中心線</button><span id="sz"></span></header>
 <nav id="tools"></nav>
-<main id="cvw"><canvas id="cv"></canvas><div id="sb"><button class="ls" onclick="copySel()" title="コピー (Ctrl+C)">コピー</button><button class="ls" onclick="pasteClip()" title="貼り付け (Ctrl+V)">貼付</button><button class="ls" onclick="dupSel()" title="複製 (Ctrl+D)">複製</button><button onclick="xform('cw')" title="右に90°回転">↻</button><button onclick="xform('ccw')" title="左に90°回転">↺</button><button onclick="xform('h')" title="左右反転">⇋</button><button onclick="xform('v')" title="上下反転">⇅</button><button onclick="xscale(2)" title="2倍に拡大">×2</button><button onclick="xscale(.5)" title="半分に縮小">×½</button><button onclick="scalePrompt()" title="倍率(%)を指定して拡大・縮小">％</button></div></main>
+<main id="cvw"><div id="cw"><canvas id="cv"></canvas><div id="sb"><button class="ls" onclick="copySel()" title="コピー (Ctrl+C)">コピー</button><button class="ls" onclick="pasteClip()" title="貼り付け (Ctrl+V)">貼付</button><button class="ls" onclick="dupSel()" title="複製 (Ctrl+D)">複製</button><button onclick="xform('cw')" title="右に90°回転">↻</button><button onclick="xform('ccw')" title="左に90°回転">↺</button><button onclick="xform('h')" title="左右反転">⇋</button><button onclick="xform('v')" title="上下反転">⇅</button><button onclick="xscale(2)" title="2倍に拡大">×2</button><button onclick="xscale(.5)" title="半分に縮小">×½</button><button onclick="scalePrompt()" title="倍率(%)を指定して拡大・縮小">％</button></div></div>
+<div id="fs"><canvas id="pw" title="アニメーションプレビュー"></canvas><button id="pp" onclick="togglePlay()" title="再生/停止">▶</button><input type="number" id="fp" min="1" max="60" value="8" title="1秒あたりのコマ数(FPS)"><label title="前のフレームを薄く重ねて表示"><input type="checkbox" id="on">前</label><div id="fl"></div><button onclick="addFrame(false)" title="空のフレームを追加">＋</button><button onclick="addFrame(true)" title="現在のフレームを複製">複製</button><button onclick="delFrame()" title="フレームを削除">削除</button><button onclick="moveFrame(-1)" title="前へ移動">◀</button><button onclick="moveFrame(1)" title="後ろへ移動">▶</button></div></main>
 <aside id="side">
 <h4>色</h4><div class="row"><input type="color" id="cc" value="#000000"><input type="text" id="hx" size="8" maxlength="7" value="#000000"></div>
 <h4>パレット <small>(右クリックで削除)</small></h4><div class="sw" id="pl"></div><div class="row"><button onclick="A.ac()">＋ 現在色を追加</button></div>
@@ -101,6 +109,7 @@ body.tm #tools{left:auto;right:308px;bottom:auto;top:44px;grid-template-columns:
 <tr><td>キャンバスサイズ</td><td>ヘッダーの「サイズ変更」で幅・高さを変更(絵は拡大縮小されず、元の絵を置く位置を9か所から選択)</td></tr>
 <tr><td>参照画像</td><td>Mキーで選択 → ドラッグで移動 / Ctrl+ホイール・スマホは画像の上で2本指ピンチで拡大縮小 / 上部のバーで回転・反転・拡大縮小(％)</td></tr>
 <tr><td>スマホの画面</td><td>上にキャンバス、下に操作パネル(ツールボタン▾ / 色 / パレット / ブラシ / レイヤー選択)。ツールボタンを押すとツール一覧が開きます。ヘッダーの「パネル」で、レイヤー管理・出力・参照画像などの詳細を開閉</td></tr>
+<tr><td>フレーム・スプライトシート</td><td>下のバーでフレームを追加/複製/削除/並べ替え(, と . キーで前後のフレームへ)、▶でプレビュー再生(FPS指定)、「前」で前フレームを薄く表示。ヘッダーの「スプライトシート」で全フレームを並べたPNG(+配置情報JSON)を書き出し。フレームごとに独立したレイヤーを持ちます。スマホはヘッダーの「フレーム」でバーを開閉</td></tr>
 <tr><td>履歴・保存</td><td>Ctrl+Z 元に戻す / Ctrl+Y・Ctrl+Shift+Z やり直し / Ctrl+S 保存(.pixelart) / 自動保存あり</td></tr>
 <tr><td>中心線</td><td>ヘッダーの「中心線」で、縦横の中心を示す点線を表示/非表示(PNG出力・保存データには含まれません)。偶数サイズは中央のドットの境目、奇数サイズは中央のドットの真ん中を通ります</td></tr>
 <tr><td>その他</td><td>パレットの色は右クリックで削除 / レイヤー名はダブルクリックで変更 / 参照画像は保存・出力されません</td></tr></table>
@@ -109,6 +118,12 @@ body.tm #tools{left:auto;right:308px;bottom:auto;top:44px;grid-template-columns:
 <div class="row">元の絵を置く位置</div><div id="ag" style="display:grid;grid-template-columns:repeat(3,34px);gap:3px;margin-bottom:6px"></div>
 <div class="row" style="font-size:12px;color:#9ab">絵は拡大縮小されません。広げた部分は透明になり、小さくしてはみ出した部分は削除されます。</div>
 <div class="row"><button value="ok">変更</button><button value="x">キャンセル</button></div></form></dialog>
+<dialog id="sd"><form method="dialog"><div class="row"><b>スプライトシートの作成</b></div><div class="row" id="si" style="font-size:12px;color:#9ab"></div>
+<div class="row">列数 <input type="number" id="sc2" min="1" max="64"> 余白 <input type="number" id="sp2" min="0" max="64" value="0"> px</div>
+<div class="row">倍率 <select id="ss"><option>1</option><option>2</option><option>4</option><option>8</option></select> 背景 <select id="sb2"><option value="t">透明</option><option value="w">白</option></select></div>
+<label><input type="checkbox" id="sj" checked> 配置情報(JSON)も出力</label>
+<div style="max-height:40vh;overflow:auto;margin:6px 0;background:#0006"><canvas id="sv" style="image-rendering:pixelated;max-width:100%;display:block"></canvas></div>
+<div class="row"><button value="ok">書き出す</button><button value="x">閉じる</button></div></form></dialog>
 <dialog id="nd"><form method="dialog"><div class="row">プリセット <select id="np"></select></div><div class="row">幅 <input type="number" id="nw" min="1" max="512" value="32"> 高さ <input type="number" id="nh" min="1" max="512" value="32"></div><div class="row"><button value="ok">作成</button><button value="x">キャンセル</button></div></form></dialog>
 <input type="file" id="fo" accept=".pixelart,.json" hidden><input type="file" id="fr" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="fi" accept="image/png,image/jpeg,image/webp" hidden>
 <script>
@@ -126,13 +141,18 @@ const mkL=n=>{const c=mk();return{name:n,vis:true,op:1,c,x:c.getContext('2d',{wi
 const L=()=>layers[act],inb=p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',2800)}
 function setPv(){pv=mk();pvx=pv.getContext('2d')}
-function snap(){return{w:W,h:H,act,ls:layers.map(l=>({name:l.name,vis:l.vis,op:l.op,d:l.x.getImageData(0,0,W,H)}))}}
-function restore(s){sel=null;W=s.w;H=s.h;layers=s.ls.map(o=>{const l=mkL(o.name);l.vis=o.vis;l.op=o.op;l.x.putImageData(o.d,0,0);return l});act=Math.min(s.act,layers.length-1);setPv();ui();render();save()}
-function pushU(){undoS.push(snap());if(undoS.length>50)undoS.shift();redoS=[]}
+function snapFull(){syncF();return{w:W,h:H,fi,act,fr:frames.map(f=>({act:f.act,ls:f.layers.map(l=>({name:l.name,vis:l.vis,op:l.op,d:l.x.getImageData(0,0,W,H)}))}))}}
+function snap(){return{w:W,h:H,act,fi,ls:layers.map(l=>({name:l.name,vis:l.vis,op:l.op,d:l.x.getImageData(0,0,W,H)}))}}
+function build(ls){return ls.map(o=>{const l=mkL(o.name);l.vis=o.vis;l.op=o.op;l.x.putImageData(o.d,0,0);return l})}
+function restore(s){sel=null;W=s.w;H=s.h;
+if(s.fr){frames=s.fr.map(f=>({act:f.act,layers:build(f.ls)}));fi=Math.min(s.fi,frames.length-1);layers=frames[fi].layers;act=Math.min(s.act,layers.length-1)}
+else{syncF();if(s.fi!==undefined&&frames[s.fi])fi=s.fi;layers=build(s.ls);act=Math.min(s.act,layers.length-1);frames[fi].layers=layers}
+setPv();ui();render();save()}
+function pushU(full){undoS.push(full?snapFull():snap());if(undoS.length>50)undoS.shift();redoS=[]}
 function up(){sel=null;pushU()}
-function undo(){if(!undoS.length)return toast('これ以上戻せません');redoS.push(snap());restore(undoS.pop())}
-function redo(){if(!redoS.length)return toast('やり直す操作がありません');undoS.push(snap());restore(redoS.pop())}
-function newDoc(w,h){sel=null;W=w;H=h;layers=[mkL('レイヤー1')];act=0;undoS=[];redoS=[];setPv();fit();ui();save()}
+function undo(){if(!undoS.length)return toast('これ以上戻せません');{const t=undoS.pop();redoS.push(t.fr?snapFull():snap());restore(t)}}
+function redo(){if(!redoS.length)return toast('やり直す操作がありません');{const t=redoS.pop();undoS.push(t.fr?snapFull():snap());restore(t)}}
+function newDoc(w,h){sel=null;W=w;H=h;layers=[mkL('レイヤー1')];act=0;frames=[{layers,act:0}];fi=0;undoS=[];redoS=[];setPv();fit();ui();save()}
 function setColor(c){color=c.toLowerCase();$('#cc').value=color;$('#hx').value=color;$('#dc').value=color;$('#dh').value=color;ui()}
 function useColor(){recent=[color,...recent.filter(c=>c!=color)].slice(0,12)}
 const h2r=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
@@ -154,13 +174,14 @@ const seen=new Uint8Array(W*H),st=[x,y];
 while(st.length){const cy=st.pop(),cx=st.pop(),k=cy*W+cx;if(seen[k])continue;const i=k*4;if(sd[i]!=t[0]||sd[i+1]!=t[1]||sd[i+2]!=t[2]||sd[i+3]!=t[3])continue;seen[k]=1;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;
 if(cx>0)st.push(cx-1,cy);if(cx<W-1)st.push(cx+1,cy);if(cy>0)st.push(cx,cy-1);if(cy<H-1)st.push(cx,cy+1)}
 l.x.putImageData(id,0,0)}
-function flat(){const c=mk(),x=c.getContext('2d');for(const l of layers)if(l.vis){x.globalAlpha=l.op;x.drawImage(l.c,0,0)}return c}
+function flat(ls=layers){const c=mk(),x=c.getContext('2d');for(const l of ls)if(l.vis){x.globalAlpha=l.op;x.drawImage(l.c,0,0)}return c}
 let guide=true;try{guide=localStorage.getItem('pixelart-guide')!='0'}catch(_){}
 let bgm='check',patZ=0,patV=null;try{bgm=localStorage.getItem('pixelart-bg')||'check'}catch(_){}
 if(!['check','white','black'].includes(bgm))bgm='check';
 function getPat(z){if(patZ!=z){patZ=z;const c=document.createElement('canvas');c.width=c.height=z*2;const x=c.getContext('2d');x.fillStyle='#ccc';x.fillRect(0,0,z*2,z*2);x.fillStyle='#999';x.fillRect(0,0,z,z);x.fillRect(z,z,z,z);patV=g.createPattern(c,'repeat')}return patV}
 function render(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
 g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);const cw=W*zoom,ch=H*zoom;ox=Math.round(ox);oy=Math.round(oy);g.save();g.beginPath();g.rect(ox,oy,cw,ch);g.clip();let fs;if(bgm=='check'){const pt=getPat(zoom);pt.setTransform(new DOMMatrix().translate(ox,oy));fs=pt}else fs=bgm=='white'?'#fff':'#000';g.fillStyle=fs;g.fillRect(ox,oy,cw,ch);g.imageSmoothingEnabled=false;
+if(onionC){g.globalAlpha=.3;g.drawImage(onionC,ox,oy,cw,ch);g.globalAlpha=1}
 if(ref&&!ref.front)drawRef();
 for(const l of layers)if(l.vis){g.globalAlpha=l.op;g.drawImage(l.c,ox,oy,cw,ch)}
 if(ref&&ref.front)drawRef();
@@ -168,7 +189,7 @@ g.globalAlpha=1;if(drag&&drag.m=='shape')g.drawImage(pv,ox,oy,cw,ch);
 if(grid&&zoom>=6){g.strokeStyle='rgba(128,128,128,.4)';g.lineWidth=1;g.beginPath();for(let x=0;x<=W;x++){g.moveTo(ox+x*zoom+.5,oy);g.lineTo(ox+x*zoom+.5,oy+ch)}for(let y=0;y<=H;y++){g.moveTo(ox,oy+y*zoom+.5);g.lineTo(ox+cw,oy+y*zoom+.5)}g.stroke()}
 if(guide){const cx=Math.round(ox+W*zoom/2)+.5,cy=Math.round(oy+H*zoom/2)+.5;g.strokeStyle='rgba(255,60,200,.85)';g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(cx,oy);g.lineTo(cx,oy+H*zoom);g.moveTo(ox,cy);g.lineTo(ox+W*zoom,cy);g.stroke();g.setLineDash([])}
 $('#sb').style.display=tool=='lasso'||(tool=='ref'&&ref)?'flex':'none';$('#sb').className=tool=='ref'?'rf':'';drawSel();g.restore();g.strokeStyle='#000';g.strokeRect(ox-.5,oy-.5,cw+1,ch+1);$('#zs').textContent='ズーム '+Math.round(zoom*100)+'% / '+W+'×'+H}
-let ref=null,sel=null,clip=null;
+let ref=null,sel=null,clip=null,frames=[],fi=0,fps=8,onion=false,onionC=null,playT=null,pk=0;
 function rd(){const h=ref.w*ref.i.height/ref.i.width;return ref.rot&1?{w:h,h:ref.w}:{w:ref.w,h}}
 function drawRef(){if(!ref.vis)return;const d=rd(),h=ref.w*ref.i.height/ref.i.width;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=ref.op;
 g.translate(ox+(ref.x+d.w/2)*zoom,oy+(ref.y+d.h/2)*zoom);g.scale(ref.fx?-1:1,ref.fy?-1:1);g.rotate(ref.rot*Math.PI/2);g.drawImage(ref.i,-ref.w*zoom/2,-h*zoom/2,ref.w*zoom,h*zoom);g.restore()}
@@ -225,6 +246,26 @@ const fd=sel.fl.getContext('2d').getImageData(0,0,W,H).data,nd=new ImageData(W,H
 for(let b=0;b<nh;b++){const ny=py+b;if(ny<0||ny>=H)continue;const sy=Math.min(h-1,Math.floor((b+.5)*h/nh));
 for(let a=0;a<nw;a++){const nx=px+a;if(nx<0||nx>=W)continue;const sx=Math.min(w-1,Math.floor((a+.5)*w/nw)),i=(y0+sy)*W+x0+sx;if(!m[i])continue;nd.data.set(fd.subarray(i*4,i*4+4),(ny*W+nx)*4);nm[ny*W+nx]=1}}
 const c=mk();c.getContext('2d').putImageData(nd,0,0);sel.fl=c;sel.mask=nm;sel.ed=edges(nm);applyMove();commit();render()}
+function syncF(){if(!frames[fi])frames[fi]={};frames[fi].layers=layers;frames[fi].act=act}
+function cloneLs(ls){return ls.map(l=>{const n=mkL(l.name);n.vis=l.vis;n.op=l.op;n.x.drawImage(l.c,0,0);return n})}
+function swFrame(j){if(j<0||j>=frames.length||j==fi)return;syncF();sel=null;fi=j;layers=frames[j].layers;act=Math.min(frames[j].act||0,layers.length-1);ui();render()}
+function addFrame(dup){if(frames.length>=64)return toast('フレームは64枚までです');pushU(true);syncF();frames.splice(fi+1,0,{layers:dup?cloneLs(layers):[mkL('レイヤー1')],act:dup?act:0});swFrame(fi+1);save()}
+function delFrame(){if(frames.length<2)return toast('最低1つのフレームが必要です');if(!confirm('フレーム '+(fi+1)+' を削除しますか？'))return;pushU(true);syncF();frames.splice(fi,1);fi=Math.min(fi,frames.length-1);layers=frames[fi].layers;act=Math.min(frames[fi].act||0,layers.length-1);sel=null;ui();render();save()}
+function moveFrame(d){const j=fi+d;if(j<0||j>=frames.length)return;pushU(true);syncF();[frames[fi],frames[j]]=[frames[j],frames[fi]];fi=j;ui();save()}
+function updOnion(){onionC=onion&&frames.length>1?flat(frames[(fi-1+frames.length)%frames.length].layers):null}
+function drawPrev(k){if(!frames[k])return;const p=$('#pw');if(p.width!=W||p.height!=H){p.width=W;p.height=H}const x=p.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(flat(frames[k].layers),0,0)}
+function tick(){syncF();pk=(pk+1)%frames.length;drawPrev(pk)}
+function togglePlay(){if(playT){clearInterval(playT);playT=null;$('#pp').textContent='▶';drawPrev(fi);return}if(frames.length<2)return toast('フレームが1つだけです');pk=fi;$('#pp').textContent='■';playT=setInterval(tick,1000/fps)}
+function frameUI(){if(document.body.classList.contains('fh')||!layers.length)return;syncF();const fl=$('#fl');fl.innerHTML='';
+frames.forEach((f,k)=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');b.className='fb'+(k==fi?' on':'');c.width=W;c.height=H;c.getContext('2d').drawImage(flat(f.layers),0,0);t.textContent=k+1;b.append(c,t);b.onclick=()=>swFrame(k);fl.append(b)});
+const cur=fl.children[fi];if(cur)fl.scrollLeft=cur.offsetLeft-fl.clientWidth/2;if(!playT)drawPrev(fi)}
+function mkSheet(){syncF();const n=frames.length,cols=Math.max(1,Math.min(n,parseInt($('#sc2').value)||1)),pad=Math.max(0,parseInt($('#sp2').value)||0),sc=+$('#ss').value,cw=W*sc,ch=H*sc,p=pad*sc,rows=Math.ceil(n/cols),tw=cols*cw+(cols-1)*p,th=rows*ch+(rows-1)*p;
+if(tw>16384||th>16384)return null;const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+if($('#sb2').value=='w'){x.fillStyle='#fff';x.fillRect(0,0,tw,th)}
+const fr=[];frames.forEach((f,k)=>{const px=(k%cols)*(cw+p),py=(k/cols|0)*(ch+p);x.drawImage(flat(f.layers),px,py,cw,ch);fr.push({index:k,x:px,y:py,w:cw,h:ch})});return{c,cols,rows,fr,sc,pad}}
+function prevSheet(){const r=mkSheet(),v=$('#sv');if(!r){$('#si').textContent='サイズが大きすぎます(最大16384px)';v.width=v.height=1;return}
+v.width=r.c.width;v.height=r.c.height;v.getContext('2d').drawImage(r.c,0,0);$('#si').textContent=frames.length+'フレーム / '+r.cols+'列×'+r.rows+'行 / '+r.c.width+'×'+r.c.height+'px'}
+function openSheet(){syncF();$('#sc2').value=frames.length<=8?frames.length:8;prevSheet();$('#sd').returnValue='';$('#sd').showModal()}
 function fit(){const r=cv.getBoundingClientRect();zoom=Math.max(1,Math.min(64,Math.floor(Math.min(r.width*.9/W,r.height*.9/H))));ox=(r.width-W*zoom)/2;oy=(r.height-H*zoom)/2;render()}
 function zoomAt(dir,cx,cy){const r=cv.getBoundingClientRect(),mx=(cx??r.left+r.width/2)-r.left,my=(cy??r.top+r.height/2)-r.top;
 const nz=dir>0?Math.min(64,Math.max(zoom+1,Math.round(zoom*1.25))):Math.max(1,Math.min(zoom-1,Math.round(zoom*.8)));ox=mx-(mx-ox)*nz/zoom;oy=my-(my-oy)*nz/zoom;zoom=nz;render()}
@@ -293,7 +334,7 @@ const ll=$('#ll');ll.innerHTML='';for(let i=layers.length-1;i>=0;i--){const l=la
 const eye=document.createElement('button');eye.textContent=l.vis?'👁':'－';eye.title='表示/非表示';eye.onclick=e=>{e.stopPropagation();up();l.vis=!l.vis;ui();render();save()};
 const n=document.createElement('span');n.textContent=l.name;n.title='ダブルクリックで名前変更';n.ondblclick=()=>{const v=prompt('レイヤー名',l.name);if(v){up();l.name=v.slice(0,40);ui();save()}};
 d.append(eye,n);d.onclick=()=>{sel=null;act=i;ui();render()};ll.append(d)}
-if(L())$('#op').value=Math.round(L().op*100)}
+if(L())$('#op').value=Math.round(L().op*100);updOnion();frameUI();$('#fb2').className=document.body.classList.contains('fh')?'':'on'}
 const A={
 nw(){const s=$('#np');if(!s.options.length){[16,24,32,48,64,96,128,256].forEach(n=>s.add(new Option(n+'×'+n,n)));s.onchange=()=>{$('#nw').value=$('#nh').value=s.value}}$('#nd').returnValue='';$('#nd').showModal()},
 sv(){const b=new Blob([ser()],{type:'application/json'});dl(b,'artwork.pixelart');toast('プロジェクトを保存しました')},
@@ -308,10 +349,17 @@ let anc=[.5,.5];
 function buildAnc(){const g2=$('#ag');g2.innerHTML='';for(let y=0;y<3;y++)for(let x=0;x<3;x++){const b=document.createElement('button');b.type='button';b.textContent=anc[0]==x/2&&anc[1]==y/2?'■':'□';b.onclick=()=>{anc=[x/2,y/2];buildAnc()};g2.append(b)}}
 function openResize(){$('#rw2').value=W;$('#rh2').value=H;buildAnc();$('#rd').returnValue='';$('#rd').showModal()}
 function resizeCv(nw,nh){if(nw==W&&nh==H)return;if((nw<W||nh<H)&&!confirm('小さくすると、はみ出した部分は削除されます。よろしいですか？'))return;
-const dx=Math.round((nw-W)*anc[0]),dy=Math.round((nh-H)*anc[1]);up();const old=layers;W=nw;H=nh;
-layers=old.map(l=>{const n=mkL(l.name);n.vis=l.vis;n.op=l.op;n.x.drawImage(l.c,dx,dy);return n});
+const dx=Math.round((nw-W)*anc[0]),dy=Math.round((nh-H)*anc[1]);sel=null;pushU(true);syncF();const old=frames;W=nw;H=nh;
+frames=old.map(f=>({act:f.act,layers:f.layers.map(l=>{const n=mkL(l.name);n.vis=l.vis;n.op=l.op;n.x.drawImage(l.c,dx,dy);return n})}));layers=frames[fi].layers;
 if(ref){ref.x+=dx;ref.y+=dy;syncRef()}setPv();fit();ui();save();toast('キャンバスを '+W+'×'+H+' に変更しました')}
 $('#rd').onclose=()=>{if($('#rd').returnValue!='ok')return;const w=+$('#rw2').value,h=+$('#rh2').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');resizeCv(w,h)};
+['#sc2','#sp2','#ss','#sb2'].forEach(q=>$(q).oninput=prevSheet);
+$('#sd').onclose=()=>{if($('#sd').returnValue!='ok')return;const r=mkSheet();if(!r)return toast('シートが大きすぎます(最大16384px)');
+r.c.toBlob(b=>{if(!b)return toast('出力に失敗しました');dl(b,'spritesheet.png');
+if($('#sj').checked){const j={image:'spritesheet.png',frameWidth:W*r.sc,frameHeight:H*r.sc,frameCount:frames.length,columns:r.cols,rows:r.rows,spacing:r.pad*r.sc,fps,frames:r.fr};setTimeout(()=>dl(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}),'spritesheet.json'),400)}
+toast('スプライトシートを出力しました')})};
+$('#on').onchange=e=>{onion=e.target.checked;updOnion();render()};
+$('#fp').onchange=e=>{const v=parseInt(e.target.value);fps=isFinite(v)?Math.max(1,Math.min(60,v)):8;e.target.value=fps;if(playT){clearInterval(playT);playT=setInterval(tick,1000/fps)}save()};
 $('#nd').onclose=()=>{if($('#nd').returnValue!='ok')return;const w=+$('#nw').value,h=+$('#nh').value;if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>512||h>512)return toast('サイズは1〜512の整数で指定してください');if(confirm('現在の作品は消えます。新規作成しますか？'))newDoc(w,h)};
 $('#cc').oninput=e=>setColor(e.target.value);
 $('#dh').onchange=e=>$('#hx').onchange(e);
@@ -324,12 +372,18 @@ const setFS=v=>{fillShape=v;$('#fs').checked=v;$('#dfs').checked=v};$('#fs').onc
 $('#op').oninput=e=>{L().op=e.target.value/100;render()};$('#op').onchange=()=>{save()};
 $('#op').onpointerdown=()=>up();
 const hexOK=c=>typeof c=='string'&&/^#[0-9a-f]{6}$/i.test(c);
-function ser(){return JSON.stringify({v:1,w:W,h:H,act,layers:layers.map(l=>({name:l.name,vis:l.vis,op:l.op,png:l.c.toDataURL()})),palette,recent})}
+function ser(){syncF();return JSON.stringify({v:2,w:W,h:H,fi,fps,frames:frames.map(f=>({act:f.act,layers:f.layers.map(l=>({name:l.name,vis:l.vis,op:l.op,png:l.c.toDataURL()}))})),palette,recent})}
 async function load(txt){const o=JSON.parse(txt);
-if(!o||!Number.isInteger(o.w)||!Number.isInteger(o.h)||o.w<1||o.h<1||o.w>512||o.h>512||!Array.isArray(o.layers)||!o.layers.length||o.layers.length>64)throw Error('ファイル形式またはサイズが不正です');
-const im=await Promise.all(o.layers.map(l=>new Promise((ok,ng)=>{if(!l||typeof l.png!='string'||!l.png.startsWith('data:image/png;base64,'))return ng(Error('レイヤーデータが不正です'));const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ng(Error('レイヤー画像を読み込めません'));i.src=l.png})));
-W=o.w;H=o.h;layers=o.layers.map((l,i)=>{const n=mkL(String(l.name||'レイヤー').slice(0,40));n.vis=l.vis!==false;n.op=isFinite(l.op)?Math.min(1,Math.max(0,+l.op)):1;n.x.drawImage(im[i],0,0);return n});
-act=Number.isInteger(o.act)&&o.act>=0&&o.act<layers.length?o.act:0;if(Array.isArray(o.palette))palette=o.palette.filter(hexOK).slice(0,64);if(Array.isArray(o.recent))recent=o.recent.filter(hexOK).slice(0,12);
+if(!o||!Number.isInteger(o.w)||!Number.isInteger(o.h)||o.w<1||o.h<1||o.w>512||o.h>512)throw Error('ファイル形式またはサイズが不正です');
+const fr=Array.isArray(o.frames)?o.frames:(Array.isArray(o.layers)?[{act:o.act,layers:o.layers}]:null);
+if(!fr||!fr.length||fr.length>64)throw Error('フレームデータが不正です');
+const ldr=l=>new Promise((ok,ng)=>{if(!l||typeof l.png!='string'||!l.png.startsWith('data:image/png;base64,'))return ng(Error('レイヤーデータが不正です'));const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ng(Error('レイヤー画像を読み込めません'));i.src=l.png});
+const ims=await Promise.all(fr.map(f=>(!f||!Array.isArray(f.layers)||!f.layers.length||f.layers.length>64)?Promise.reject(Error('レイヤーデータが不正です')):Promise.all(f.layers.map(ldr))));
+W=o.w;H=o.h;
+frames=fr.map((f,k)=>({act:Number.isInteger(f.act)&&f.act>=0&&f.act<f.layers.length?f.act:0,layers:f.layers.map((l,i)=>{const n=mkL(String(l.name||'レイヤー').slice(0,40));n.vis=l.vis!==false;n.op=isFinite(l.op)?Math.min(1,Math.max(0,+l.op)):1;n.x.drawImage(ims[k][i],0,0);return n})}));
+fi=Number.isInteger(o.fi)&&o.fi>=0&&o.fi<frames.length?o.fi:0;layers=frames[fi].layers;act=frames[fi].act;
+if(Number.isFinite(o.fps)&&o.fps>=1&&o.fps<=60){fps=Math.round(o.fps);$('#fp').value=fps}
+if(Array.isArray(o.palette))palette=o.palette.filter(hexOK).slice(0,64);if(Array.isArray(o.recent))recent=o.recent.filter(hexOK).slice(0,12);
 undoS=[];redoS=[];sel=null;setPv();fit();ui()}
 function save(){clearTimeout(sT);$('#as').textContent='自動保存: 保存中…';sT=setTimeout(()=>{try{localStorage.setItem('pixelart-auto',ser());$('#as').textContent='自動保存: 保存完了 '+new Date().toLocaleTimeString()}catch(e){$('#as').textContent='自動保存: 失敗';toast('自動保存に失敗しました(保存容量不足の可能性)。.pixelart で保存してください')}},700)}
 $('#fr').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
@@ -362,9 +416,9 @@ if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?redo():undo()}
 if(k==' '){e.preventDefault();space=true;cv.style.cursor='grab';return}
 if(sel&&(k=='delete'||k=='backspace')){e.preventDefault();delSel();return}
 if(k=='escape'&&sel){sel=null;render();return}
-const tk=toolByKey(k);if(tk)setTool(tk);else if(k=='+'||k=='=')zoomAt(1);else if(k=='-')zoomAt(-1)});
+const tk=toolByKey(k);if(tk)setTool(tk);else if(k=='+'||k=='=')zoomAt(1);else if(k=='-')zoomAt(-1);else if(k==',')swFrame(fi-1);else if(k=='.')swFrame(fi+1)});
 addEventListener('keyup',e=>{if(e.key==' '){space=false;cv.style.cursor='crosshair'}});
 addEventListener('beforeunload',()=>{try{localStorage.setItem('pixelart-auto',ser())}catch(_){}});
-(async()=>{setPv();let s=null;try{s=localStorage.getItem('pixelart-auto')}catch(_){}
+(async()=>{if(matchMedia('(max-width:760px),(max-height:520px)').matches)document.body.classList.add('fh');setPv();let s=null;try{s=localStorage.getItem('pixelart-auto')}catch(_){}
 if(s){try{await load(s);toast('前回の作業内容を復元しました');return}catch(_){}}newDoc(32,32)})();
 </script></body></html>
